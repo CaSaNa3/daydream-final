@@ -1,0 +1,270 @@
+[gd_scene load_steps=29 format=3 uid="uid://ddlrobaokesgd"]
+
+[ext_resource type="Texture2D" uid="uid://cx7hoosdsm6iw" path="res://Enemigos/2/Attack.png" id="1_o0drg"]
+[ext_resource type="Texture2D" uid="uid://5qgs4f72m4gc" path="res://Enemigos/2/Walk.png" id="2_oeq6p"]
+[ext_resource type="Texture2D" uid="uid://b8ux5356hk045" path="res://Enemigos/2/Hurt.png" id="3_2am3g"]
+[ext_resource type="Texture2D" uid="uid://ck48snu3facml" path="res://Enemigos/2/Death.png" id="4_mi2ex"]
+
+[sub_resource type="GDScript" id="GDScript_o0drg"]
+script/source = "extends CharacterBody2D
+
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@export var speed: float = 100.0
+@export var attack_distance: float = 60.0  # Distancia para atacar
+@export var vision_distance: float = 300.0 # Campo de visión
+@export var attack_cooldown: float = 1.0   # Segundos entre ataques
+@export var damage: int = 10               # Daño al jugador
+@export var max_health: int = 40           # Vida máxima
+
+var player: CharacterBody2D = null
+var can_attack: bool = true
+var health: int
+
+func _ready():
+	health = max_health
+	var players = get_tree().get_nodes_in_group(\"Player\")
+	if players.size() > 0:
+		player = players[0]
+
+func _physics_process(delta: float) -> void:
+	if health <= 0:
+		die()
+		return
+
+	if player:
+		var distance = global_position.distance_to(player.global_position)
+		if distance < vision_distance:
+			# Seguir al jugador si está en visión y fuera de rango de ataque
+			if distance > attack_distance:
+				var direction = (player.global_position - global_position).normalized()
+				velocity.x = direction.x * speed
+				move_and_slide()
+				sprite.play(\"caminar\")
+				sprite.flip_h = velocity.x < 0
+			elif can_attack:
+				# Atacar si está dentro del rango de ataque
+				attack_player()
+		else:
+			velocity.x = 0
+			move_and_slide()
+			sprite.play(\"idle\")
+	else:
+		velocity.x = 0
+		move_and_slide()
+		sprite.play(\"idle\")
+
+func attack_player():
+	can_attack = false
+	velocity.x = 0
+	move_and_slide()
+	sprite.play(\"atacar\")
+	# Daño al jugador si tiene el método take_damage()
+	if player.has_method(\"take_damage\"):
+		player.take_damage(damage)
+	await get_tree().create_timer(attack_cooldown).timeout
+	can_attack = true
+
+func take_damage(amount: int):
+	if health <= 0:
+		return
+	health -= amount
+	if health > 0:
+		sprite.play(\"herido\")
+	else:
+		die()
+
+func die():
+	velocity.x = 0
+	move_and_slide()
+	sprite.play(\"morir\")
+	await sprite.animation_finished
+	queue_free()
+"
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_o0drg"]
+radius = 114.53929
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1iuc3"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nl34u"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lipf1"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2w4rd"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_of4je"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7vug"]
+atlas = ExtResource("1_o0drg")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fu7sh"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0ey2m"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5i15p"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_urna6"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slaei"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3si3c"]
+atlas = ExtResource("2_oeq6p")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_84lim"]
+atlas = ExtResource("3_2am3g")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jj2vr"]
+atlas = ExtResource("3_2am3g")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_df16t"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86tlq"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvj18"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6omd1"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tf75m"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kro0e"]
+atlas = ExtResource("4_mi2ex")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dacsx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1iuc3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nl34u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lipf1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2w4rd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_of4je")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7vug")
+}],
+"loop": true,
+"name": &"ataque",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fu7sh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0ey2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5i15p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_urna6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_slaei")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3si3c")
+}],
+"loop": true,
+"name": &"caminar",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_84lim")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jj2vr")
+}],
+"loop": true,
+"name": &"daño",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_df16t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_86tlq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvj18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6omd1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tf75m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kro0e")
+}],
+"loop": true,
+"name": &"muerte",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oeq6p"]
+size = Vector2(29, 20)
+
+[node name="turtle" type="CharacterBody2D"]
+script = SubResource("GDScript_o0drg")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(-0.5, 0)
+shape = SubResource("CircleShape2D_o0drg")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -0.5)
+scale = Vector2(1, 0.9791667)
+sprite_frames = SubResource("SpriteFrames_dacsx")
+animation = &"caminar"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-0.5, 0)
+shape = SubResource("RectangleShape2D_oeq6p")

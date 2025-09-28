@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://do6g3ddxxxek6"
+path="res://.godot/imported/INTRIGUE - Most Cinematic Suspense music ever ｜ No Copyright Music ｜ Epic Music Waves.wav-83d94189e7e8a83afca22d15f624d356.sample"
+
+[deps]
+
+source_file="res://INTRIGUE - Most Cinematic Suspense music ever ｜ No Copyright Music ｜ Epic Music Waves.wav"
+dest_files=["res://.godot/imported/INTRIGUE - Most Cinematic Suspense music ever ｜ No Copyright Music ｜ Epic Music Waves.wav-83d94189e7e8a83afca22d15f624d356.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
